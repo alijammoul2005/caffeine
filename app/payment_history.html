@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Payment History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="payment_history.css" />
+  <style>
+    body { margin: 0; font-family: 'Inter', sans-serif; background: #060606; color: #f7f7f7; }
+    .history-page { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+    .history-header { text-align: left; margin-bottom: 24px; }
+    .history-header h1 { margin: 0; font-size: 36px; color: #f4d48a; }
+    .history-header p { margin: 8px 0 0; color: #d6d6d6; }
+    .history-list { display: flex; flex-direction: column; gap: 16px; }
+    .history-card { background: rgba(10,10,10,0.85); border: 1px solid rgba(212,181,101,0.25); border-radius: 16px; padding: 20px; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .history-card:hover { transform: translateY(-2px); border-color: rgba(255,215,128,0.6); }
+    .history-card-main { display: flex; justify-content: space-between; align-items: center; }
+    .request-type { margin: 0; font-size: 20px; }
+    .transaction-id { margin: 4px 0 0; font-size: 14px; color: #b1b1b1; }
+    .history-card-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 14px; color: #cfcfcf; }
+    .amount { font-size: 18px; font-weight: 700; color: #8fdf8a; }
+    .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; }
+    .badge-ACCEPTED { background: rgba(143,223,138,0.15); color: #8fdf8a; }
+    .badge-PENDING { background: rgba(246,200,74,0.15); color: #f6c84a; }
+    .badge-REJECTED { background: rgba(223,138,138,0.15); color: #df8a8a; }
+    .history-actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .history-actions a { text-decoration: none; padding: 12px 24px; border-radius: 999px; font-weight: 600; border: 1px solid rgba(212,181,101,0.5); color: #f4d48a; }
+    .empty-state { padding: 32px; border: 1px dashed rgba(212,181,101,0.4); border-radius: 12px; text-align: center; color: #c7ad6f; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="history-page">
+    <header class="history-header">
+      <h1>Payment History</h1>
+      <p id="history-subtitle">Review your recent payments and open receipts.</p>
+    
+    </header>
+
+    <section class="history-list" id="history-list"></section>
+    <div id="empty-state" class="empty-state" style="display:none;">
+      No saved payments for this user yet. Complete a payment to see it here.
+    </div>
+
+    <div class="history-actions">
+      <a href="citizen_dashboard.html">← Back to Dashboard</a>
+      <a href="payment_services.html">Make another payment</a>
+      <a href="payment_receipt.html">View latest receipt</a>
+    </div>
+  </div>
+
+  <template id="history-card-template">
+    <article class="history-card">
+      <div class="history-card-main">
+        <div>
+          <h2 class="request-type"></h2>
+          <p class="transaction-id"></p>
+        </div>
+        <span class="status-badge"></span>
+      </div>
+      <div class="history-card-meta">
+        <span class="amount"></span>
+        <span class="date"></span>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:8000/api';
+    let paymentHistory = [];
+
+    function getAuthToken() {
+      return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+    }
+
+    const statusBadgeClass = status => `badge-${status?.toUpperCase() || 'DEFAULT'}`;
+
+    async function loadPaymentHistory() {
+      try {
+        const token = getAuthToken();
+        if (!token) {
+          window.location.href = 'auth.html';
+          return;
+        }
+
+        const response = await fetch(`${API_BASE_URL}/payments/my-payments`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to load payment history');
+        }
+
+        paymentHistory = await response.json();
+        renderHistory();
+      } catch (error) {
+        console.error('Error loading payment history:', error);
+        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('empty-state').textContent = 'Error loading payments: ' + error.message;
+      }
+    }
+
+    function formatCurrency(amount) {
+      if (amount == null) return 'N/A';
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(amount);
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'Unknown date';
+      const date = new Date(dateString);
+      return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function renderHistory() {
+      const historyList = document.getElementById('history-list');
+      const emptyState = document.getElementById('empty-state');
+      const template = document.getElementById('history-card-template');
+
+      historyList.innerHTML = '';
+
+      if (!paymentHistory || paymentHistory.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      paymentHistory
+        .sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date))
+        .forEach(payment => {
+          const node = template.content.cloneNode(true);
+          node.querySelector('.request-type').textContent = payment.request_type || 'Payment';
+          node.querySelector('.transaction-id').textContent = `ID: ${payment.payment_id}`;
+          node.querySelector('.amount').textContent = formatCurrency(payment.amount);
+          node.querySelector('.date').textContent = formatDate(payment.payment_date);
+          
+          const statusBadge = node.querySelector('.status-badge');
+          statusBadge.textContent = payment.status || 'PENDING';
+          statusBadge.className = `status-badge ${statusBadgeClass(payment.status)}`;
+          
+          const card = node.querySelector('.history-card');
+          card.onclick = () => {
+            sessionStorage.setItem('viewing_payment_id', payment.payment_id);
+            window.location.href = `payment_receipt.html?payment_id=${payment.payment_id}`;
+          };
+          
+          historyList.appendChild(node);
+        });
+    }
+
+    // Load history on page load
+    document.addEventListener('DOMContentLoaded', loadPaymentHistory);
+  </script>
+</body>
+</html>

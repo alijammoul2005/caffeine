@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Submit a Complaint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="payment_services.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #060606 0%, #141414 100%);
+      color: #f7f7f7;
+    }
+    .complaint-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .complaint-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(5, 5, 5, 0.95);
+      border-radius: 18px;
+      padding: 32px 28px;
+      border: 1px solid rgba(212, 181, 101, 0.55);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+    }
+    .complaint-header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: #f4d48a;
+      text-transform: uppercase;
+    }
+    .complaint-header p {
+      margin: 0;
+      font-size: 14px;
+      color: #d6d6d6;
+    }
+    .complaint-form {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #c7ad6f;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    select,
+    input[type="text"],
+    textarea {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(215, 181, 101, 0.25);
+      background: rgba(8, 8, 8, 0.9);
+      color: #f7f7f7;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #f4d48a;
+      box-shadow: 0 0 0 1px rgba(244, 212, 138, 0.55);
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .hint {
+      font-size: 12px;
+      color: #a7a7a7;
+    }
+    .file-input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    input[type="file"] {
+      font-size: 13px;
+      color: #d6d6d6;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      background-color: #d7b565;
+      color: #1a1206;
+      padding: 11px 28px;
+      border-radius: 999px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-submit:hover {
+      background-color: #e6c879;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: #d7b565;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid #d7b565;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background-color: rgba(215, 181, 101, 0.08);
+      transform: translateY(-1px);
+    }
+    .message {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .message.success {
+      background: rgba(143, 223, 138, 0.1);
+      color: #8fdf8a;
+      border: 1px solid rgba(143, 223, 138, 0.6);
+    }
+    .message.error {
+      background: rgba(223, 138, 138, 0.1);
+      color: #df8a8a;
+      border: 1px solid rgba(223, 138, 138, 0.6);
+    }
+    @media (max-width: 600px) {
+      .complaint-card {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="complaint-page">
+    <div class="complaint-card">
+      <div class="complaint-header">
+        <h1>Submit a Complaint</h1>
+        <p>Help us improve municipal services by reporting issues in your area.</p>
+      </div>
+
+      <form id="complaint-form" class="complaint-form" novalidate>
+        <div class="form-row">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <option value="Infrastructure">Infrastructure</option>
+            <option value="Sanitation">Sanitation</option>
+            <option value="Water Supply">Water Supply</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Road Damage">Road Damage</option>
+            <option value="Garbage Collection">Garbage Collection</option>
+            <option value="Noise Pollution">Noise Pollution</option>
+            <option value="Illegal Construction">Illegal Construction</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="title">Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="Short summary of the issue"
+            required
+            minlength="5"
+            maxlength="80"
+          />
+          <span class="hint">Between 5 and 80 characters.</span>
+        </div>
+
+        <div class="form-row">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            placeholder="Describe what is happening, since when, and any details that can help us resolve it."
+            required
+            minlength="20"
+            maxlength="1000"
+          ></textarea>
+          <span class="hint">At least 20 characters. Please avoid sharing sensitive personal information.</span>
+        </div>
+
+        <div class="form-row">
+          <label for="location">Location</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            placeholder="Street, building, or nearby landmark"
+            required
+            minlength="5"
+            maxlength="120"
+          />
+          <span class="hint">You can enter an address or landmark. (Map picker can be added later.)</span>
+        </div>
+
+        <div class="form-row file-input-wrapper">
+          <label for="photo">Upload a Photo</label>
+          <input
+            type="file"
+            id="photo"
+            name="photo"
+            accept="image/*"
+            required
+          />
+          <span class="hint">Attach a clear photo of the problem (JPEG/PNG). One image is enough for now.</span>
+        </div>
+
+        <div id="complaint-message" class="message"></div>
+
+        <div class="actions">
+          <a href="citizen_dashboard.html" class="btn-secondary" id="back-to-dashboard-link">Back to Dashboard</a>
+          <button type="submit" class="btn-submit" id="submit-complaint-btn">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:8000/api';
+    const complaintForm = document.getElementById('complaint-form');
+    const messageBox = document.getElementById('complaint-message');
+    const submitBtn = document.getElementById('submit-complaint-btn');
+
+    function getAuthToken() {
+      return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+    }
+
+    // Check authentication on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      const token = getAuthToken();
+      if (!token) {
+        window.location.href = 'auth.html';
+      }
+    });
+
+    function showComplaintMessage(text, isError = false) {
+      messageBox.textContent = text;
+      messageBox.className = 'message ' + (isError ? 'error' : 'success');
+      messageBox.style.display = 'block';
+    }
+
+    complaintForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      messageBox.style.display = 'none';
+
+      const category = document.getElementById('category').value;
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const location = document.getElementById('location').value.trim();
+      const photoInput = document.getElementById('photo');
+      const photoFile = photoInput.files[0];
+
+      const errors = [];
+
+      if (!category) {
+        errors.push('Please select a complaint category.');
+      }
+      if (title.length < 5 || title.length > 80) {
+        errors.push('Title must be between 5 and 80 characters.');
+      }
+      if (description.length < 20) {
+        errors.push('Description must be at least 20 characters.');
+      }
+      if (location.length < 5) {
+        errors.push('Please provide a more detailed location.');
+      }
+      // Photo is optional - the API doesn't support file uploads yet
+      // if (!photoFile) {
+      //   errors.push('Please upload a photo showing the issue.');
+      // }
+
+      if (errors.length > 0) {
+        showComplaintMessage(errors[0], true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const token = getAuthToken();
+        if (!token) {
+          showComplaintMessage('Not authenticated. Please login first.', true);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Complaint';
+          return;
+        }
+
+        // Submit complaint to API
+        const complaintData = {
+          category: category,
+          title: title,
+          description: description,
+          location: location
+        };
+
+        console.log('Submitting complaint:', complaintData);
+
+        const response = await fetch(`${API_BASE_URL}/complaints/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(complaintData)
+        });
+
+        console.log('Response status:', response.status);
+
+        if (!response.ok) {
+          let errorMsg = 'Failed to submit complaint';
+          try {
+            const errorData = await response.json();
+            console.error('Error response:', errorData);
+            errorMsg = errorData.detail || errorMsg;
+          } catch (e) {
+            console.error('Could not parse error response:', e);
+          }
+          throw new Error(errorMsg);
+        }
+
+        const result = await response.json();
+        console.log('Complaint created:', result);
+
+        showComplaintMessage('Your complaint has been submitted successfully. Thank you for helping us improve the municipality.', false);
+        complaintForm.reset();
+        
+        // Redirect to dashboard after 2 seconds
+        setTimeout(() => {
+          window.location.href = 'citizen_dashboard.html';
+        }, 2000);
+      } catch (error) {
+        showComplaintMessage(`Error: ${error.message}`, true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Complaint';
+      }
+    });
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Portal - Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #f7f7f7;
+    }
+
+    .auth-container {
+      background: rgba(25, 25, 25, 0.95);
+      border: 1px solid rgba(212, 181, 101, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-header h1 {
+      color: #f4d48a;
+      font-size: 28px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .auth-header p {
+      color: #d6d6d6;
+      font-size: 14px;
+    }
+
+    .employee-badge {
+      display: inline-block;
+      background: rgba(212, 181, 101, 0.15);
+      color: #f4d48a;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: rgba(15, 15, 15, 0.6);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      color: #d6d6d6;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: #d4b565;
+      color: #000;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #f4d48a;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(15, 15, 15, 0.8);
+      border: 1px solid rgba(212, 181, 101, 0.3);
+      border-radius: 10px;
+      color: #f7f7f7;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #d4b565;
+      background: rgba(15, 15, 15, 0.95);
+    }
+
+    .form-group input::placeholder {
+      color: rgba(214, 214, 214, 0.5);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: #d4b565;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 8px;
+    }
+
+    .btn:hover {
+      background: #e6c879;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(212, 181, 101, 0.3);
+    }
+
+    .btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.success {
+      background: rgba(143, 223, 138, 0.1);
+      color: #8fdf8a;
+      border: 1px solid rgba(143, 223, 138, 0.6);
+      display: block;
+    }
+
+    .message.error {
+      background: rgba(223, 138, 138, 0.1);
+      color: #df8a8a;
+      border: 1px solid rgba(223, 138, 138, 0.6);
+      display: block;
+    }
+
+    .divider {
+      text-align: center;
+      margin: 24px 0;
+      color: #888;
+      font-size: 13px;
+      position: relative;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: rgba(212, 181, 101, 0.2);
+    }
+
+    .divider::before {
+      left: 0;
+    }
+
+    .divider::after {
+      right: 0;
+    }
+
+    .citizen-link {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(212, 181, 101, 0.2);
+    }
+
+    .citizen-link a {
+      color: #d4b565;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .citizen-link a:hover {
+      color: #e6c879;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .auth-container {
+        padding: 28px 20px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="employee-badge">👔 EMPLOYEE PORTAL</div>
+      <h1>Municipal Employee Access</h1>
+      <p>Manage citizen services and requests</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-tab" class="tab-content active">
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input 
+            type="email" 
+            id="login-email" 
+            name="email" 
+            placeholder="employee@municipality.gov"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input 
+            type="password" 
+            id="login-password" 
+            name="password" 
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn">Login to Dashboard</button>
+        <div id="login-message" class="message"></div>
+      </form>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-tab" class="tab-content">
+      <p style="color: #888; font-size: 13px; margin-bottom: 12px; text-align: center;">
+        ⚠️ <strong>Important:</strong> You must first be registered as a citizen
+      </p>
+      <p style="color: #d4b565; font-size: 12px; margin-bottom: 20px; text-align: center; background: rgba(212, 181, 101, 0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3);">
+        💡 Use the <strong>exact same National ID</strong> from your citizen registration<br>
+        Don't remember it? <a href="citizen_dashboard.html" style="color: #f4d48a;">Check your citizen profile</a>
+      </p>
+      <form id="register-form">
+        <div class="form-group">
+          <label for="reg-national-id">National ID *</label>
+          <input 
+            type="text" 
+            id="reg-national-id" 
+            name="national_id" 
+            placeholder="Your registered national ID"
+            minlength="5"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Work Email *</label>
+          <input 
+            type="email" 
+            id="reg-email" 
+            name="email" 
+            placeholder="employee@municipality.gov"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-phone">Work Phone</label>
+          <input 
+            type="tel" 
+            id="reg-phone" 
+            name="phone" 
+            placeholder="+961 XX XXX XXX (optional)"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-password">Password *</label>
+            <input 
+              type="password" 
+              id="reg-password" 
+              name="password" 
+              placeholder="Min. 8 characters"
+              minlength="8"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-confirm-password">Confirm Password *</label>
+            <input 
+              type="password" 
+              id="reg-confirm-password" 
+              name="confirm_password" 
+              placeholder="Re-enter password"
+              minlength="8"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-position">Position *</label>
+          <input 
+            type="text" 
+            id="reg-position" 
+            name="position" 
+            placeholder="e.g., Document Processing Officer"
+            minlength="2"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-employment-type">Employment Type *</label>
+            <select id="reg-employment-type" name="employment_type" required>
+              <option value="">Select Type</option>
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Contract">Contract</option>
+              <option value="Intern">Intern</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-access-clearance">Access Clearance *</label>
+            <select id="reg-access-clearance" name="access_clearance" required>
+              <option value="">Select Level</option>
+              <option value="Employee">Employee</option>
+              <option value="Manager">Manager</option>
+              <option value="Administrator">Administrator</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-department">Department *</label>
+            <select id="reg-department" name="department_id" required>
+              <option value="">Loading departments...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-start-date">Start Date *</label>
+            <input 
+              type="date" 
+              id="reg-start-date" 
+              name="start_date" 
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-salary">Salary (USD) *</label>
+          <input 
+            type="number" 
+            id="reg-salary" 
+            name="salary" 
+            placeholder="e.g., 2000.00"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn">Create Employee Account</button>
+        <div id="register-message" class="message"></div>
+      </form>
+    </div>
+
+    <div class="citizen-link">
+      <span style="color: #888;">Are you a citizen? </span>
+      <a href="auth.html">Go to Citizen Portal →</a>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:8000/api';
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      if (tab === 'login') {
+        document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+        document.getElementById('login-tab').classList.add('active');
+      } else {
+        document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+        document.getElementById('register-tab').classList.add('active');
+      }
+    }
+
+    // Message display helper
+    function showMessage(elementId, message, isError = false) {
+      const messageEl = document.getElementById(elementId);
+      // Preserve line breaks in error messages
+      messageEl.innerHTML = message.replace(/\n/g, '<br>');
+      messageEl.className = 'message ' + (isError ? 'error' : 'success');
+      messageEl.style.display = 'block';
+    }
+
+    function hideMessage(elementId) {
+      const messageEl = document.getElementById(elementId);
+      messageEl.style.display = 'none';
+    }
+
+    // Login Form Handler
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideMessage('login-message');
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const submitBtn = e.target.querySelector('.btn');
+
+      if (!email || !password) {
+        showMessage('login-message', 'Please fill in all fields', true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Logging in...';
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            username: email,
+            password: password
+          })
+        });
+
+        const data = await response.json();
+        console.log('Login response:', data);
+
+        if (!response.ok) {
+          // Handle different error formats
+          let errorMsg = 'Invalid credentials';
+          
+          if (typeof data.detail === 'string') {
+            errorMsg = data.detail;
+          } else if (Array.isArray(data.detail)) {
+            errorMsg = data.detail.map(err => err.msg || err.message || JSON.stringify(err)).join(', ');
+          } else if (data.detail && typeof data.detail === 'object') {
+            errorMsg = JSON.stringify(data.detail);
+          } else if (data.message) {
+            errorMsg = data.message;
+          }
+          
+          throw new Error(errorMsg);
+        }
+
+        // Check if user is an employee
+        if (data.role !== 'employee') {
+          throw new Error('Access denied. This portal is for employees only.');
+        }
+
+        // Store tokens
+        localStorage.setItem('access_token', data.access_token);
+        sessionStorage.setItem('access_token', data.access_token);
+
+        showMessage('login-message', 'Login successful! Redirecting...', false);
+
+        setTimeout(() => {
+          window.location.href = 'employee_dashboard.html';
+        }, 1000);
+
+      } catch (error) {
+        showMessage('login-message', error.message, true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Login to Dashboard';
+      }
+    });
+
+    // Register Form Handler
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideMessage('register-message');
+
+      // Get form values
+      const nationalId = document.getElementById('reg-national-id').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim() || null;
+      const password = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('reg-confirm-password').value;
+      const position = document.getElementById('reg-position').value.trim();
+      const employmentType = document.getElementById('reg-employment-type').value;
+      const accessClearance = document.getElementById('reg-access-clearance').value;
+      const departmentId = parseInt(document.getElementById('reg-department').value);
+      const startDate = document.getElementById('reg-start-date').value;
+      const salary = parseFloat(document.getElementById('reg-salary').value);
+      const submitBtn = e.target.querySelector('.btn');
+
+      // Client-side validation
+      if (!nationalId || nationalId.length < 5 || nationalId.length > 50) {
+        showMessage('register-message', 'National ID must be 5-50 characters', true);
+        return;
+      }
+
+      if (!email || !email.includes('@')) {
+        showMessage('register-message', 'Please enter a valid email address', true);
+        return;
+      }
+
+      if (!password || password.length < 8 || password.length > 50) {
+        showMessage('register-message', 'Password must be 8-50 characters', true);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMessage('register-message', 'Passwords do not match', true);
+        return;
+      }
+
+      if (!position || position.length < 2 || position.length > 100) {
+        showMessage('register-message', 'Position must be 2-100 characters', true);
+        return;
+      }
+
+      if (!employmentType) {
+        showMessage('register-message', 'Please select employment type', true);
+        return;
+      }
+
+      if (!accessClearance) {
+        showMessage('register-message', 'Please select access clearance level', true);
+        return;
+      }
+
+      if (!departmentId || isNaN(departmentId)) {
+        showMessage('register-message', 'Please select a department', true);
+        return;
+      }
+
+      if (!startDate) {
+        showMessage('register-message', 'Please select start date', true);
+        return;
+      }
+
+      if (!salary || salary <= 0 || isNaN(salary)) {
+        showMessage('register-message', 'Salary must be greater than 0', true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Account...';
+
+      try {
+        // Prepare request payload matching backend EmployeeRegister schema
+        const requestData = {
+          email: email,
+          password: password,
+          phone: phone,
+          national_id: nationalId,
+          position: position,
+          employment_type: employmentType,
+          access_clearance: accessClearance,
+          department_id: departmentId,
+          start_date: startDate,
+          salary: salary
+        };
+
+        console.log('Sending employee registration:', requestData);
+
+        const response = await fetch(`${API_BASE_URL}/employees/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestData)
+        });
+
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+
+        const data = await response.json();
+        console.log('Registration response:', data);
+        console.log('Response data type:', typeof data);
+        console.log('Response detail:', data.detail);
+
+        if (!response.ok) {
+          // Handle different error formats
+          let errorMsg = 'Registration failed';
+          
+          if (typeof data.detail === 'string') {
+            errorMsg = data.detail;
+            
+            // Add helpful hint for common errors
+            if (errorMsg.includes('Citizen with this national ID not found')) {
+              errorMsg += '\n\n💡 Tip: Make sure you entered the exact National ID from your citizen registration. Check your citizen profile to confirm.';
+            } else if (errorMsg.includes('already registered as an employee')) {
+              errorMsg += '\n\n💡 This citizen is already an employee. Try logging in instead.';
+            } else if (errorMsg.includes('Email already registered')) {
+              errorMsg += '\n\n💡 This email is already in use. Try a different email or login if you already have an account.';
+            }
+          } else if (Array.isArray(data.detail)) {
+            // FastAPI validation errors
+            errorMsg = data.detail.map(err => {
+              const field = err.loc ? err.loc[err.loc.length - 1] : 'field';
+              const msg = err.msg || err.message || 'Invalid value';
+              return `${field}: ${msg}`;
+            }).join('; ');
+          } else if (data.detail && typeof data.detail === 'object') {
+            errorMsg = JSON.stringify(data.detail);
+          } else if (data.message) {
+            errorMsg = data.message;
+          }
+          
+          throw new Error(errorMsg);
+        }
+
+        // Registration successful - now login automatically
+        showMessage('register-message', 'Registration successful! Logging you in...', false);
+
+        // Auto-login after registration
+        const loginResponse = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            username: email,
+            password: password
+          })
+        });
+
+        const loginData = await loginResponse.json();
+        console.log('Auto-login response:', loginData);
+
+        if (!loginResponse.ok) {
+          showMessage('register-message', 'Registration successful! Please login manually.', false);
+          setTimeout(() => {
+            switchTab('login');
+            document.getElementById('login-email').value = email;
+          }, 2000);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Employee Account';
+          return;
+        }
+
+        // Check if user is an employee
+        if (loginData.role !== 'employee') {
+          throw new Error('Registration successful but role mismatch. Please contact admin.');
+        }
+
+        // Store tokens
+        localStorage.setItem('access_token', loginData.access_token);
+        sessionStorage.setItem('access_token', loginData.access_token);
+
+        showMessage('register-message', 'Success! Redirecting to dashboard...', false);
+
+        setTimeout(() => {
+          window.location.href = 'employee_dashboard.html';
+        }, 1500);
+
+      } catch (error) {
+        console.error('Registration error:', error);
+        showMessage('register-message', error.message, true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Employee Account';
+      }
+    });
+
+    // Check if already logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+      if (token) {
+        // Verify token is for an employee
+        fetch(`${API_BASE_URL}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.role === 'employee') {
+            window.location.href = 'employee_dashboard.html';
+          }
+        })
+        .catch(() => {
+          // Invalid token, stay on login page
+          localStorage.removeItem('access_token');
+          sessionStorage.removeItem('access_token');
+        });
+      }
+
+      // Load departments for registration form
+      loadDepartments();
+    });
+
+    // Load departments from API
+    async function loadDepartments() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/employees/departments/all`);
+        const departments = await response.json();
+        
+        const select = document.getElementById('reg-department');
+        select.innerHTML = '<option value="">Select Department</option>';
+        
+        if (departments && departments.length > 0) {
+          departments.forEach(dept => {
+            const option = document.createElement('option');
+            option.value = dept.department_id;
+            option.textContent = dept.name;
+            select.appendChild(option);
+          });
+        } else {
+          select.innerHTML = '<option value="">No departments available</option>';
+          console.warn('No departments found. Please create departments first.');
+        }
+      } catch (error) {
+        console.error('Error loading departments:', error);
+        const select = document.getElementById('reg-department');
+        select.innerHTML = '<option value="">Error loading departments</option>';
+      }
+    }
+  </script>
+</body>
+</html>

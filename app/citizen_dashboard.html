@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Municipality Management - Citizen Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="citizen_styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="logo-mark-small">A</div>
+          <span class="brand-name-small">MUNICIPALITY</span>
+        </div>
+        <h1 id="page-title">Dashboard</h1>
+        <div class="header-right">
+          <button class="icon-btn" id="notif-icon-btn" title="Notifications">
+            🔔 <span class="notification-badge" id="notif-badge">0</span>
+          </button>
+          <button class="icon-btn" id="user-menu-btn" title="Profile">👤</button>
+          <button id="logout-btn" class="btn logout-btn">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <div class="content-container">
+        
+        <!-- DASHBOARD TAB -->
+        <div class="tab-content active" id="dashboard-tab">
+          <!-- Welcome Section -->
+          <section class="welcome-section">
+            <div class="welcome-card">
+              <div>
+                <h2 id="welcome-name">Welcome back, Ahmed!</h2>
+                <p id="welcome-date">Today is <span id="date-display"></span></p>
+              </div>
+              <div class="user-avatar">👤</div>
+            </div>
+          </section>
+
+          <!-- Summary Cards -->
+          <section class="summary-cards">
+            <div class="summary-card">
+              <div class="summary-icon">📋</div>
+              <div class="summary-info">
+                <div class="summary-value" id="summary-requests">0</div>
+                <div class="summary-label">Total Requests</div>
+                <div class="summary-detail" id="summary-requests-detail">0 pending</div>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon">💬</div>
+              <div class="summary-info">
+                <div class="summary-value" id="summary-complaints">0</div>
+                <div class="summary-label">Complaints</div>
+                <div class="summary-detail" id="summary-complaints-detail">0 pending</div>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon">💳</div>
+              <div class="summary-info">
+                <div class="summary-value" id="summary-payments">0</div>
+                <div class="summary-label">Payments</div>
+                <div class="summary-detail" id="summary-payments-detail">No payments yet</div>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon">🔔</div>
+              <div class="summary-info">
+                <div class="summary-value" id="summary-notifications">0</div>
+                <div class="summary-label">Notifications</div>
+                <div class="summary-detail" id="summary-notifications-detail">0 unread</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Actions -->
+          <section class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-grid">
+              <button class="action-card" onclick="openModal('new-request-modal')">
+                <span class="action-icon">📝</span>
+                <span class="action-text">New Request</span>
+              </button>
+              <button class="action-card" onclick="window.location.href='complaints.html'">
+                <span class="action-icon">⚠️</span>
+                <span class="action-text">New Complaint</span>
+              </button>
+              <button class="action-card" onclick="window.location.href='payment_services.html'">
+                <span class="action-icon">💳</span>
+                <span class="action-text">Make Payment</span>
+              </button>
+          
+              <button class="action-card" onclick="openModal('feedback-modal')">
+                <span class="action-icon">✍️</span>
+                <span class="action-text">Submit Feedback</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- My Requests Section -->
+          <section class="dashboard-section full-width" id="requests-section">
+            <div class="section-header">
+              <h3>My Requests</h3>
+            </div>
+            
+            <div class="filters-section">
+              <div class="search-bar">
+                <input type="text" id="request-search" placeholder="🔍 Search requests..." />
+              </div>
+              <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterRequests('all')">All</button>
+                <button class="filter-btn" onclick="filterRequests('SUBMITTED')">Submitted</button>
+                <button class="filter-btn" onclick="filterRequests('UNDER_REVIEW')">Under Review</button>
+                <button class="filter-btn" onclick="filterRequests('APPROVED')">Approved</button>
+                <button class="filter-btn" onclick="filterRequests('REJECTED')">Rejected</button>
+                <button class="filter-btn" onclick="filterRequests('COMPLETED')">Completed</button>
+              </div>
+            </div>
+
+            <div id="requests-list" class="items-list">
+              <div class="empty-state">Loading requests...</div>
+            </div>
+          </section>
+
+          <!-- My Complaints Tracking Section -->
+          <section class="dashboard-section full-width" id="complaints-section">
+            <div class="section-header">
+              <h3>My Complaints</h3>
+              </div>
+            
+            <div class="filters-section">
+              <div class="search-bar">
+                <input type="text" id="complaint-search" placeholder="🔍 Search complaints..." />
+              </div>
+              <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterComplaints('all')">All</button>
+                <button class="filter-btn" onclick="filterComplaints('SUBMITTED')">Submitted</button>
+                <button class="filter-btn" onclick="filterComplaints('UNDER_REVIEW')">Under Review</button>
+                <button class="filter-btn" onclick="filterComplaints('RESOLVED')">Resolved</button>
+              </div>
+            </div>
+
+            <div id="complaints-list" class="items-list">
+              <div class="empty-state">No complaints submitted yet</div>
+            </div>
+          </section>
+
+          <!-- My Payments Section -->
+          <section class="dashboard-section full-width" id="payments-section">
+            <div class="section-header">
+              <h3>💳 My Payments</h3>
+            </div>
+            
+            <div class="filters-section">
+              <div class="search-bar">
+                <input type="text" id="payment-search" placeholder="🔍 Search payments..." />
+              </div>
+              <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterPayments('all')">All</button>
+                <button class="filter-btn" onclick="filterPayments('COMPLETED')">Completed</button>
+                <button class="filter-btn" onclick="filterPayments('PENDING')">Pending</button>
+                <button class="filter-btn" onclick="filterPayments('FAILED')">Failed</button>
+              </div>
+            </div>
+
+            <div id="payments-list" class="items-list">
+              <div class="empty-state">Loading payments...</div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- NOTIFICATIONS TAB -->
+        <div class="tab-content" id="notifications-tab">
+          <div class="tab-header">
+            <h2>Notifications</h2>
+            <button class="btn secondary-btn" onclick="switchTab('dashboard')" style="margin-left: auto;">← Back to Dashboard</button>
+          </div>
+          
+          <div class="filters-section">
+            <div class="filter-buttons">
+              <button class="filter-btn active" onclick="filterNotifications('all')">All</button>
+              <button class="filter-btn" onclick="filterNotifications('unread')">Unread</button>
+              <button class="filter-btn" onclick="filterNotifications('read')">Read</button>
+            </div>
+          </div>
+
+          <div id="notifications-container" class="items-list">
+            <div class="empty-state">No notifications</div>
+          </div>
+        </div>
+
+        <!-- Payments Tab -->
+        <div class="tab-content" id="payments-tab">
+          <div class="tab-header">
+            <h2>💳 My Payments</h2>
+            <button class="btn secondary-btn" onclick="switchTab('dashboard')" style="margin-left: auto;">← Back to Dashboard</button>
+          </div>
+
+          <div class="filters-section">
+            <div class="search-bar">
+              <input type="text" id="payment-search-tab" placeholder="🔍 Search payments..." />
+            </div>
+            <div class="filter-buttons">
+              <button class="filter-btn active" onclick="filterPayments('all')">All</button>
+              <button class="filter-btn" onclick="filterPayments('COMPLETED')">Completed</button>
+              <button class="filter-btn" onclick="filterPayments('PENDING')">Pending</button>
+              <button class="filter-btn" onclick="filterPayments('FAILED')">Failed</button>
+            </div>
+          </div>
+
+          <div id="payments-list-tab" class="items-list">
+            <div class="empty-state">Loading payments...</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  
+  <!-- New Request Modal -->
+  <div class="modal" id="new-request-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Submit New Request</h2>
+        <button class="modal-close" onclick="closeModal('new-request-modal')">&times;</button>
+      </div>
+      <form class="modal-form" onsubmit="submitNewRequest(event)">
+        <div class="form-row">
+          <label for="request-type">Request Type *</label>
+          <select id="request-type" required>
+            <option value="">Select a request type</option>
+            <option value="Building Permit">Building Permit</option>
+            <option value="Business License">Business License</option>
+            <option value="Birth Certificate">Birth Certificate</option>
+            <option value="Marriage Certificate">Marriage Certificate</option>
+            <option value="Residency Certificate">Residency Certificate</option>
+            <option value="Tax Clearance">Tax Clearance</option>
+            <option value="Land Registry">Land Registry</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="request-description">Description *</label>
+          <textarea id="request-description" rows="4" placeholder="Describe your request..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <label for="request-attachment">Attach Document (Optional)</label>
+          <input type="file" id="request-attachment" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" />
+          <span class="hint">Accepted: PDF, DOC, DOCX, TXT, JPG, PNG (Max 5MB)</span>
+        </div>
+
+        <div id="request-modal-message" class="message" style="display: none;"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary-btn">Submit Request</button>
+          <button type="button" class="btn secondary-btn" onclick="closeModal('new-request-modal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Request Detail Modal -->
+  <div class="modal large" id="request-detail-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Request Details</h2>
+        <button class="modal-close" onclick="closeModal('request-detail-modal')">&times;</button>
+      </div>
+      <div id="request-detail-content" class="modal-body">
+        <!-- Content populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal" id="profile-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>My Profile</h2>
+        <button class="modal-close" onclick="closeModal('profile-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(212, 181, 101, 0.2);">
+          <div style="font-size: 48px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background: rgba(212, 181, 101, 0.15); border-radius: 12px;">👤</div>
+          <div>
+            <h3 id="profile-name" style="margin: 0; color: #f4d48a;"></h3>
+            <p id="profile-email" style="margin: 4px 0; color: #d6d6d6; font-size: 14px;"></p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">First Name</label>
+            <input type="text" id="profile-firstname" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Last Name</label>
+            <input type="text" id="profile-lastname" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Middle Name</label>
+            <input type="text" id="profile-middlename" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">National ID</label>
+            <input type="text" id="profile-nationalid" value="" disabled style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.5); color: #999; font-size: 14px; outline: none; cursor: not-allowed;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Date of Birth</label>
+            <input type="date" id="profile-dob" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Email</label>
+            <input type="email" id="profile-email-input" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Phone</label>
+            <input type="tel" id="profile-phone" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Father's Name</label>
+            <input type="text" id="profile-fathername" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Mother's Name</label>
+            <input type="text" id="profile-mothername" value="" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;" />
+          </div>
+
+          <div class="profile-section">
+            <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Marital Status</label>
+            <select id="profile-maritalstatus" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none;">
+              <option value="">Select status</option>
+              <option value="Single">Single</option>
+              <option value="Married">Married</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widowed">Widowed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="profile-section" style="margin-top: 16px;">
+          <label style="font-size: 12px; font-weight: 600; color: #f4d48a; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Address</label>
+          <textarea id="profile-address" rows="2" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(212, 181, 101, 0.3); background-color: rgba(15, 15, 15, 0.9); color: #f7f7f7; font-size: 14px; outline: none; resize: vertical; font-family: inherit;"></textarea>
+        </div>
+
+        <div id="profile-message" class="message" style="display: none; margin: 16px 0;"></div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+          <button type="button" class="btn secondary-btn" onclick="closeModal('profile-modal')">Close</button>
+          <button type="button" class="btn primary-btn" onclick="saveProfileChanges()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal" id="feedback-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Submit Feedback</h2>
+        <button class="modal-close" onclick="closeModal('feedback-modal')">&times;</button>
+      </div>
+      <form class="modal-form" onsubmit="submitFeedback(event)">
+        <div class="form-row">
+          <label for="feedback-rating">Rate Your Experience *</label>
+          <div class="rating-container">
+            <span class="rating-star" data-rating="1">★</span>
+            <span class="rating-star" data-rating="2">★</span>
+            <span class="rating-star" data-rating="3">★</span>
+            <span class="rating-star" data-rating="4">★</span>
+            <span class="rating-star" data-rating="5">★</span>
+          </div>
+          <input type="hidden" id="feedback-rating-input" value="0" required />
+        </div>
+
+        <div class="form-row">
+          <label for="feedback-type">Feedback Type *</label>
+          <select id="feedback-type" required>
+            <option value="">Select a type</option>
+            <option value="Service Quality">Service Quality</option>
+            <option value="Staff Behavior">Staff Behavior</option>
+            <option value="Process Improvement">Process Improvement</option>
+            <option value="Website/Portal">Website/Portal</option>
+            <option value="General Suggestion">General Suggestion</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="feedback-comment">Your Feedback *</label>
+          <textarea id="feedback-comment" rows="4" placeholder="Please share your feedback..." required minlength="10" maxlength="500"></textarea>
+          <span class="hint" id="feedback-char-count">0/500 characters</span>
+        </div>
+
+        <div id="feedback-modal-message" class="message" style="display: none;"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary-btn">Submit Feedback</button>
+          <button type="button" class="btn secondary-btn" onclick="closeModal('feedback-modal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="citizen_dashboard.js"></script>
+</body>
+</html>
